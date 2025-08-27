@@ -1,0 +1,964 @@
+<html>
+    <head>
+        <link rel="icon" type="image/png" href="https://agatton.com/wp-content/uploads/2023/10/Positive-Gaming-Experience.jpg">
+        <title>MR GAME</title>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5634362197107617"
+            crossorigin="anonymous"></script>
+        <style>
+            body {
+                background-image: url('https://agatton.com/wp-content/uploads/2023/10/Positive-Gaming-Experience.jpg');
+                background-size: cover;
+                background-repeat: no-repeat;
+                background-position: center center;
+            }
+            /* Glassmorphism and modern enhancements */
+            .topbar {
+                width: 100vw;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 2001;
+                height: 58px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 32px 0 12px;
+                background: linear-gradient(90deg, rgba(24,24,28,0.92) 60%, rgba(40,40,48,0.92));
+                box-shadow: 0 4px 24px #0006, 0 1.5px 0 #ffd70044 inset;
+                backdrop-filter: blur(7px);
+                border-bottom: 1.5px solid #ffd70022;
+            }
+            .topbar button {
+                transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+            }
+            .topbar button:hover {
+                background: #ffd70022;
+                color: #ffd700;
+                box-shadow: 0 2px 8px #ffd70033;
+            }
+            .topbar img[alt="logo"] {
+                filter: drop-shadow(0 2px 8px #ffd70088);
+            }
+            .topbar #screenshot-btn:hover img {
+                filter: drop-shadow(0 2px 8px #ffd700cc) brightness(1.2);
+            }
+            .news-ticker {
+                width: 100vw;
+                background: linear-gradient(90deg, #23243a 0%, #2d2e4a 60%, #23243a 100%);
+                color: #ffd700;
+                font-weight: bold;
+                font-size: 1.08em;
+                padding: 8px 0;
+                overflow: hidden;
+                white-space: nowrap;
+                box-shadow: 0 2px 12px #0002, 0 1.5px 0 #ffd70022 inset;
+                border-bottom: 1.5px solid #ffd70022;
+                letter-spacing: 0.5px;
+            }
+            .featured-games {
+                max-width: 950px;
+                margin: 36px auto 22px auto;
+                padding: 22px 0 12px 0;
+                background: linear-gradient(120deg, rgba(30,30,40,0.82) 60%, rgba(40,40,60,0.82));
+                border-radius: 18px;
+                box-shadow: 0 4px 32px #0003, 0 1.5px 0 #ffd70022 inset;
+                backdrop-filter: blur(5px);
+            }
+            .featured-games > div:first-child {
+                font-size: 1.22em;
+                color: #ffd700;
+                font-weight: bold;
+                margin-bottom: 14px;
+                text-align: center;
+                letter-spacing: 1.2px;
+                text-shadow: 0 2px 8px #0006, 0 1px 0 #ffd70044;
+            }
+            .featured-games .game-card {
+                background: rgba(30,30,40,0.96);
+                border-radius: 13px;
+                padding: 13px 14px 12px 14px;
+                width: 220px;
+                text-align: center;
+                box-shadow: 0 2px 12px #0003, 0 1.5px 0 #ffd70022 inset;
+                transition: transform 0.18s, box-shadow 0.18s;
+                position: relative;
+            }
+            .featured-games .game-card:hover {
+                transform: translateY(-7px) scale(1.04);
+                box-shadow: 0 8px 32px #ffd70033, 0 2px 12px #0005;
+                z-index: 2;
+            }
+            .featured-games .game-card img {
+                width: 190px;
+                height: 96px;
+                border-radius: 9px;
+                box-shadow: 0 2px 12px #0003;
+                transition: filter 0.18s;
+            }
+            .featured-games .game-card:hover img {
+                filter: brightness(1.13) drop-shadow(0 2px 12px #ffd70044);
+            }
+            .featured-games .game-card button {
+                margin-top: 9px;
+                padding: 6px 18px;
+                border-radius: 7px;
+                border: none;
+                background: linear-gradient(90deg,#28a745 60%,#ffd700 100%);
+                color: #fff;
+                font-weight: bold;
+                cursor: pointer;
+                font-size: 1.04em;
+                box-shadow: 0 2px 8px #0002;
+                transition: background 0.18s, color 0.18s;
+            }
+            .featured-games .game-card button:hover {
+                background: linear-gradient(90deg,#ffd700 60%,#28a745 100%);
+                color: #23243a;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- نافذة دردشة اللاعبين -->
+        <div id="chat-popup" style="display:none;position:fixed;bottom:30px;left:30px;z-index:3000;background:rgba(24,24,24,0.98);color:#fff;border-radius:14px;box-shadow:0 2px 16px #0008;padding:0 0 12px 0;min-width:320px;max-width:95vw;width:340px;">
+            <div style="background:#28a745;padding:10px 16px;border-radius:14px 14px 0 0;font-weight:bold;font-size:1.1em;letter-spacing:1px;display:flex;align-items:center;justify-content:space-between;">
+                <span>💬 دردشة اللاعبين</span>
+                <button onclick="document.getElementById('chat-popup').style.display='none'" style="background:none;border:none;color:#fff;font-size:1.3em;cursor:pointer;">&times;</button>
+            </div>
+            <div id="chat-messages" style="height:160px;overflow-y:auto;padding:10px 14px 0 14px;font-size:1em;"></div>
+            <form id="chat-form" style="display:flex;gap:7px;padding:10px 14px 0 14px;">
+                <input id="chat-input" type="text" placeholder="اكتب رسالة..." style="flex:1;padding:7px 8px;border-radius:7px;border:1px solid #888;font-size:1em;">
+                <button type="submit" style="background:#ffd700;color:#222;border:none;padding:7px 14px;border-radius:7px;font-weight:bold;cursor:pointer;">إرسال</button>
+            </form>
+        </div>
+        <!-- شريط علوي احترافي مع زر صورة الشاشة -->
+        <div class="topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" alt="logo" style="width:38px;vertical-align:middle;">
+                <span style="font-size:1.45em;font-weight:bold;color:#ffd700;letter-spacing:1px;text-shadow:0 2px 8px #0006,0 1px 0 #ffd70044;">MR GAME</span>
+                <button id="screenshot-btn" title="التقاط صورة للشاشة" style="background:none;border:none;cursor:pointer;margin-right:8px;outline:none;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1828/1828919.png" alt="Screenshot" style="width:28px;height:28px;vertical-align:middle;">
+                </button>
+            </div>
+            <div style="display:flex;align-items:center;gap:18px;">
+                <button onclick="alert('قريباً: نظام الإنجازات!')" style="background:none;border:none;color:#fff;font-size:1.1em;cursor:pointer;">🏆 الإنجازات</button>
+                <button onclick="alert('قريباً: نظام النقاط!')" style="background:none;border:none;color:#fff;font-size:1.1em;cursor:pointer;">⭐ نقاطي</button>
+                <button onclick="alert('قريباً: الوضع الليلي/النهاري!')" style="background:none;border:none;color:#fff;font-size:1.1em;cursor:pointer;">🌙/☀️</button>
+                <button onclick="alert('قريباً: دردشة اللاعبين!')" style="background:none;border:none;color:#fff;font-size:1.1em;cursor:pointer;">💬 دردشة</button>
+                <button id="downloads-topbar-btn" title="تنزيلاتي" style="background:none;border:none;color:#fff;font-size:1.1em;cursor:pointer;display:flex;align-items:center;gap:4px;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/992/992651.png" alt="تنزيلاتي" style="width:22px;height:22px;vertical-align:middle;filter:invert(1);"> تنزيلاتي
+                </button>
+                <button id="account-topbar-btn" title="الحساب" style="background:none;border:none;color:#fff;font-size:1.1em;cursor:pointer;display:flex;align-items:center;gap:4px;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1077/1077114.png" alt="الحساب" style="width:22px;height:22px;vertical-align:middle;filter:invert(1);"> حسابي
+                </button>
+                <button onclick="document.getElementById('login-form').style.display='block'" style="background:#28a745;color:#fff;border:none;padding:7px 18px;border-radius:7px;font-weight:bold;font-size:1.08em;cursor:pointer;box-shadow:0 2px 8px #0002;">تسجيل الدخول</button>
+            </div>
+        </div>
+        <div style="height:58px;"></div>
+        <!-- شريط أخبار متحرك -->
+        <div class="news-ticker">
+            <span id="ticker-content" style="display:inline-block;animation:ticker 22s linear infinite;"></span>
+        </div>
+        <!-- ...existing code... -->
+        <!-- قسم الألعاب المقترحة -->
+        <div class="featured-games">
+            <div>ألعاب مقترحة لك</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:22px;">
+                <div class="game-card">
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" alt="Counter-Strike 2">
+                    <div style="color:#fff;font-weight:bold;margin-top:7px;">Counter-Strike 2</div>
+                    <div style="color:#ffd700;font-size:0.98em;">Shooter</div>
+                    <button onclick="window.open('https://store.steampowered.com/app/730/CounterStrike_2/','_blank')">تجربة</button>
+                </div>
+                <div class="game-card">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/512710-285x380.jpg" alt="Fortnite">
+                    <div style="color:#fff;font-weight:bold;margin-top:7px;">Fortnite</div>
+                    <div style="color:#ffd700;font-size:0.98em;">Battle Royale</div>
+                    <button onclick="window.open('https://www.epicgames.com/fortnite/','_blank')">تجربة</button>
+                </div>
+                <div class="game-card">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/32982-285x380.jpg" alt="Minecraft">
+                    <div style="color:#fff;font-weight:bold;margin-top:7px;">Minecraft</div>
+                    <div style="color:#ffd700;font-size:0.98em;">Sandbox</div>
+                    <button onclick="window.open('https://www.minecraft.net/','_blank')">تجربة</button>
+                </div>
+                <div class="game-card">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/516575-285x380.jpg" alt="PUBG">
+                    <div style="color:#fff;font-weight:bold;margin-top:7px;">PUBG</div>
+                    <div style="color:#ffd700;font-size:0.98em;">Battle Royale</div>
+                    <button onclick="window.open('https://pubg.com/','_blank')">تجربة</button>
+                </div>
+            </div>
+        </div>
+        <!-- الشريط الجانبي الأيمن -->
+        <div id="sidebar" style="position: fixed; top: 0; right: 0; height: 100vh; width: 60px; background: rgba(20,20,20,0.92); box-shadow: -2px 0 12px #0004; z-index: 1000; display: flex; flex-direction: column; align-items: center; padding-top: 24px; gap: 18px;">
+            <a href="#" id="home-link" title="الرئيسية" class="sidebar-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/1946/1946436.png" alt="الرئيسية" class="sidebar-icon">
+            </a>
+            <a href="#games-gallery" id="library-link" title="مكتبة الألعاب" class="sidebar-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/833/833314.png" alt="مكتبة الألعاب" class="sidebar-icon">
+            </a>
+            <a href="#" id="game-center-link" title="مركز الألعاب" class="sidebar-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" alt="مركز الألعاب" class="sidebar-icon">
+            </a>
+            <a href="#" id="downloads-link" title="التنزيلات" class="sidebar-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/992/992651.png" alt="التنزيلات" class="sidebar-icon">
+            </a>
+            <a href="#" id="account-link" title="الحساب" class="sidebar-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/1077/1077114.png" alt="الحساب" class="sidebar-icon">
+            </a>
+        </div>
+        <style>
+        .sidebar-btn {
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.10); border-radius: 12px; margin-bottom: 8px; transition: background 0.2s, box-shadow 0.2s;
+            outline: none; border: none; cursor: pointer; position: relative;
+        }
+        .sidebar-btn:last-child { margin-bottom: 0; }
+        .sidebar-btn:hover, .sidebar-btn.active {
+            background: #28a745;
+            box-shadow: 0 2px 8px #28a74555;
+        }
+        .sidebar-icon {
+            width: 28px; height: 28px; filter: brightness(0) invert(1) drop-shadow(0 1px 2px #0008);
+            transition: filter 0.2s, transform 0.2s;
+        }
+        .sidebar-btn:hover .sidebar-icon, .sidebar-btn.active .sidebar-icon {
+            filter: brightness(1.2) drop-shadow(0 2px 6px #ffd700cc);
+            transform: scale(1.08);
+        }
+        </style>
+        <!-- مركز الألعاب المنبثق -->
+        <div id="game-center" style="display:none; position:fixed; top:100px; right:90px; background:rgba(0,0,0,0.96); color:#fff; border-radius:14px; box-shadow:0 2px 16px #0008; padding:28px 32px; z-index:2100; min-width:300px; max-width:95vw;">
+            <div style="font-size:1.35em; font-weight:bold; margin-bottom:14px; text-align:center;">مركز الألعاب <button onclick="document.getElementById('game-center').style.display='none';" style="float:left;background:none;border:none;color:#fff;font-size:1.3em;cursor:pointer;">&times;</button></div>
+            <div style="margin-bottom:12px; text-align:center;">استمتع بألعاب مباشرة داخل الموقع!<br><span style='font-size:2.2em;'>🎮</span></div>
+            <div style="display:flex; justify-content:center; gap:18px; margin-bottom:18px; flex-wrap:wrap;">
+                <button onclick="showGameTab('tab-2048')" style="padding:7px 16px; border-radius:7px; border:none; background:#222; color:#fff; font-weight:bold; cursor:pointer;">2048</button>
+                <button onclick="showGameTab('tab-tictactoe')" style="padding:7px 16px; border-radius:7px; border:none; background:#222; color:#fff; font-weight:bold; cursor:pointer;">XO</button>
+                <button onclick="showGameTab('tab-memory')" style="padding:7px 16px; border-radius:7px; border:none; background:#222; color:#fff; font-weight:bold; cursor:pointer;">Memory</button>
+                <button onclick="showGameTab('tab-snake')" style="padding:7px 16px; border-radius:7px; border:none; background:#222; color:#fff; font-weight:bold; cursor:pointer;">Snake</button>
+            </div>
+            <div id="tab-2048" class="game-tab" style="display:none; text-align:center;">
+                <iframe src="https://play2048.co/" width="420" height="520" style="border-radius:10px; border:none; box-shadow:0 2px 12px #0006;"></iframe>
+                <div style="margin-top:10px;">استخدم الأسهم للعب 2048</div>
+                <div style="margin-top:8px; display:flex; justify-content:center; gap:8px;">
+                    <button onclick="sendArrow('ArrowUp')" style="width:36px; height:36px; border-radius:50%; border:none; background:#444; color:#fff; font-size:1.3em;">▲</button>
+                </div>
+                <div style="display:flex; justify-content:center; gap:8px; margin-top:2px;">
+                    <button onclick="sendArrow('ArrowLeft')" style="width:36px; height:36px; border-radius:50%; border:none; background:#444; color:#fff; font-size:1.3em;">◀</button>
+                    <button onclick="sendArrow('ArrowDown')" style="width:36px; height:36px; border-radius:50%; border:none; background:#444; color:#fff; font-size:1.3em;">▼</button>
+                    <button onclick="sendArrow('ArrowRight')" style="width:36px; height:36px; border-radius:50%; border:none; background:#444; color:#fff; font-size:1.3em;">▶</button>
+                </div>
+            </div>
+            <div id="tab-tictactoe" class="game-tab" style="display:none; text-align:center;">
+                <div id="tictactoe-board" style="display:inline-block; margin-top:10px;"></div>
+                <div id="tictactoe-status" style="margin-top:10px; font-weight:bold;"></div>
+                <button onclick="resetTicTacToe()" style="margin-top:10px; padding:6px 18px; border-radius:6px; border:none; background:#28a745; color:#fff; font-weight:bold; cursor:pointer;">إعادة</button>
+            </div>
+            <div id="tab-memory" class="game-tab" style="display:none; text-align:center; min-height:320px;">
+                <canvas id="memory-canvas" width="420" height="320" style="background:#222; border-radius:10px; margin-top:10px;"></canvas>
+                <div id="memory-status" style="margin-top:10px; font-weight:bold;"></div>
+                <button onclick="resetMemoryGame()" style="margin-top:10px; padding:6px 18px; border-radius:6px; border:none; background:#28a745; color:#fff; font-weight:bold; cursor:pointer;">إعادة</button>
+            </div>
+            <div id="tab-snake" class="game-tab" style="display:none; text-align:center; min-height:320px;">
+                <canvas id="snake-canvas" width="420" height="320" style="background:#222; border-radius:10px; margin-top:10px;"></canvas>
+                <div id="snake-status" style="margin-top:10px; font-weight:bold;"></div>
+                <button onclick="resetSnakeGame()" style="margin-top:10px; padding:6px 18px; border-radius:6px; border:none; background:#28a745; color:#fff; font-weight:bold; cursor:pointer;">إعادة</button>
+            </div>
+            <div style="margin-top:22px; border-top:1px solid #333; padding-top:14px; text-align:center;">
+                <div style="font-size:1.08em; margin-bottom:7px; color:#ffd700;">روابط تحميل ألعاب مشهورة</div>
+                <a href="https://store.steampowered.com/app/730/CounterStrike_2/" target="_blank" style="color:#28a745; font-weight:bold; margin:0 8px;">Counter-Strike 2 (Steam)</a>
+                <a href="https://store.epicgames.com/en-US/p/fortnite" target="_blank" style="color:#28a745; font-weight:bold; margin:0 8px;">Fortnite (Epic)</a>
+                <a href="https://store.steampowered.com/app/271590/Grand_Theft_Auto_V/" target="_blank" style="color:#28a745; font-weight:bold; margin:0 8px;">GTA V (Steam)</a>
+                <a href="https://store.epicgames.com/en-US/p/rocket-league" target="_blank" style="color:#28a745; font-weight:bold; margin:0 8px;">Rocket League (Epic)</a>
+                <a href="https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/" target="_blank" style="color:#28a745; font-weight:bold; margin:0 8px;">PUBG (Steam)</a>
+            </div>
+            <button onclick="this.parentElement.style.display='none'" style="margin-top:18px; padding:8px 22px; border-radius:8px; border:none; background:#28a745; color:#fff; font-weight:bold; cursor:pointer; font-size:1.1em;">إغلاق</button>
+        </div>
+        <!-- واجهة قائمة الألعاب التي تم تحميلها من طرف الزوار -->
+        <div id="downloads-list" style="display:none; position:fixed; top:60px; right:230px; background:rgba(0,0,0,0.93); color:#fff; border-radius:12px; box-shadow:0 2px 12px #0006; padding:22px 28px; z-index:2000; min-width:260px; max-width:90vw;">
+            <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">الألعاب التي تم تحميلها</div>
+            <ul id="downloads-ul" style="list-style:none; padding:0; margin:0; min-height:30px;"></ul>
+            <button onclick="this.parentElement.style.display='none'" style="margin-top:14px; padding:6px 18px; border-radius:6px; border:none; background:#28a745; color:#fff; font-weight:bold; cursor:pointer;">إغلاق</button>
+        </div>
+        <!-- واجهة الحساب والدفع البنكي -->
+        <div id="account-section" style="display:none; position:fixed; top:160px; right:230px; background:rgba(0,0,0,0.93); color:#fff; border-radius:12px; box-shadow:0 2px 12px #0006; padding:22px 28px; z-index:2000; min-width:260px; max-width:90vw;">
+            <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">الاشتراك الشهري <button onclick="document.getElementById('account-section').style.display='none';" style="float:left;background:none;border:none;color:#fff;font-size:1.3em;cursor:pointer;">&times;</button></div>
+            <div style="margin-bottom:10px;">ادفع شهرياً للوصول الكامل لجميع الألعاب<br><span style="color:#ffd700; font-size:1.2em; font-weight:bold;">$5</span> / شهر</div>
+            <button id="subscribe-btn" style="padding:10px 0;margin-bottom:14px;background:linear-gradient(90deg,#28a745 60%,#ffd700 100%);color:#222;font-weight:bold;font-size:1.1em;border:none;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px #0002;width:100%;">اشترك الآن</button>
+            <form id="payment-form" style="display:none; flex-direction:column; gap:10px; margin-top:10px;">
+                <input type="text" placeholder="اسم صاحب البطاقة" required style="padding:7px; border-radius:6px; border:1px solid #ccc;">
+                <input type="text" placeholder="رقم البطاقة البنكية" required maxlength="19" style="padding:7px; border-radius:6px; border:1px solid #ccc;">
+                <input type="text" placeholder="تاريخ الانتهاء (MM/YY)" required maxlength="5" style="padding:7px; border-radius:6px; border:1px solid #ccc;">
+                <input type="text" placeholder="CVV" required maxlength="4" style="padding:7px; border-radius:6px; border:1px solid #ccc; width:80px;">
+                <button type="submit" style="padding:8px; border-radius:6px; border:none; background:#28a745; color:#fff; font-weight:bold; font-size:1.08em; cursor:pointer;">ادفع الآن</button>
+            </form>
+            <button onclick="this.parentElement.style.display='none'" style="margin-top:10px; padding:6px 18px; border-radius:6px; border:none; background:#28a745; color:#fff; font-weight:bold; cursor:pointer;">إغلاق</button>
+        </div>
+        <!-- هامش يمين للشريط الجانبي -->
+        <div style="margin-right: 70px;"></div>
+        <!-- واجهة تسجيل الدخول -->
+        <form id="login-form" style="margin: 30px auto 18px auto; max-width: 340px; background: rgba(0,0,0,0.7); padding: 22px 18px 16px 18px; border-radius: 12px; box-shadow: 0 2px 12px #0003; text-align: center;">
+            <div style="font-size: 1.15em; color: #fff; margin-bottom: 14px; font-weight: bold; letter-spacing: 1px;">تسجيل الدخول</div>
+            <input type="email" placeholder="البريد الإلكتروني" required style="width: 90%; padding: 8px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 1em;">
+            <input type="password" placeholder="كلمة السر" required style="width: 90%; padding: 8px; margin-bottom: 14px; border-radius: 6px; border: 1px solid #ccc; font-size: 1em;">
+            <button type="submit" style="width: 95%; padding: 9px; border-radius: 6px; border: none; background: #28a745; color: #fff; font-size: 1.08em; font-weight: bold; cursor: pointer; transition: background 0.2s;">دخول</button>
+        </form>
+        <!-- واجهة البحث عن الألعاب -->
+        <form id="game-search-form" style="margin-bottom: 10px; text-align: center;">
+            <input id="game-search-input" type="text" placeholder="ابحث عن لعبة..." style="padding: 8px; width: 250px; border-radius: 5px; border: 1px solid #ccc;" list="games-list">
+            <datalist id="games-list">
+                <option value="Fortnite">
+                <option value="Minecraft">
+                <option value="PUBG">
+                <option value="League of Legends">
+                <option value="Valorant">
+                <option value="Call of Duty">
+                <option value="FIFA 24">
+                <option value="GTA V">
+                <option value="Among Us">
+                <option value="Roblox">
+                <option value="Apex Legends">
+                <option value="Counter-Strike 2">
+                <option value="Rocket League">
+                <option value="Overwatch 2">
+                <option value="Dota 2">
+            </datalist>
+            <button type="button" id="show-search-link" style="padding: 8px 20px 8px 16px; border-radius: 5px; border: none; background-color: #28a745; color: white; cursor: pointer; font-size: 1.08em; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 8px #0002; transition: background 0.2s;">
+                <img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل
+            </button>
+            <style>
+            @keyframes shine {
+                to {
+                    background-position: 200% center;
+                }
+            }
+            </style>
+        </form>
+
+        <div id="search-link-container" style="text-align: center; margin-bottom: 20px;"></div>
+
+        <!-- معرض صور الألعاب -->
+        <div id="games-gallery" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 30px;">
+            <div style="text-align:center;">
+                <a href="https://store.steampowered.com/app/730/CounterStrike_2/" target="_blank">
+                    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg" alt="Counter-Strike 2" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Counter-Strike 2</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.epicgames.com/fortnite/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/512710-285x380.jpg" alt="Fortnite" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Fortnite</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.minecraft.net/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/32982-285x380.jpg" alt="Minecraft" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Minecraft</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://pubg.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/516575-285x380.jpg" alt="PUBG" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">PUBG</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.leagueoflegends.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/21779-285x380.jpg" alt="League of Legends" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">League of Legends</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://playvalorant.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/516575-285x380.jpg" alt="Valorant" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Valorant</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.callofduty.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/32399-285x380.jpg" alt="Call of Duty" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Call of Duty</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ea.com/games/fifa/fifa-24" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/512804-285x380.jpg" alt="FIFA 24" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">FIFA 24</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.rockstargames.com/V/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/32982-285x380.jpg" alt="GTA V" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">GTA V</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.innersloth.com/games/among-us/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/509658-285x380.jpg" alt="Among Us" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Among Us</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.roblox.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/31339-285x380.jpg" alt="Roblox" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Roblox</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ea.com/games/apex-legends" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/511224-285x380.jpg" alt="Apex Legends" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Apex Legends</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.rocketleague.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/29595-285x380.jpg" alt="Rocket League" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Rocket League</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://overwatch.blizzard.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/488552-285x380.jpg" alt="Overwatch 2" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Overwatch 2</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.dota2.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/29595-285x380.jpg" alt="Dota 2" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Dota 2</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://genshin.hoyoverse.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/513143-285x380.jpg" alt="Genshin Impact" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Genshin Impact</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.rockstargames.com/reddeadredemption2/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/493959-285x380.jpg" alt="Red Dead Redemption 2" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Red Dead Redemption 2</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ubisoft.com/en-us/game/assassins-creed/valhalla" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/516575-285x380.jpg" alt="Assassin's Creed Valhalla" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Assassin's Creed Valhalla</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://fallguys.com/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/512980-285x380.jpg" alt="Fall Guys" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Fall Guys</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.nintendo.com/us/store/products/super-mario-odyssey-switch/" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/490377-285x380.jpg" alt="Super Mario Odyssey" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Super Mario Odyssey</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ubisoft.com/en-us/game/rainbow-six/siege" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/460630-285x380.jpg" alt="Rainbow Six Siege" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Rainbow Six Siege</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.rockstargames.com/games/sanandreas" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/27471-285x380.jpg" alt="GTA San Andreas" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">GTA San Andreas</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ubisoft.com/en-us/game/far-cry/far-cry-6" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/516575-285x380.jpg" alt="Far Cry 6" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Far Cry 6</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.minecraft.net/en-us/about-dungeons" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/512980-285x380.jpg" alt="Minecraft Dungeons" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Minecraft Dungeons</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ea.com/games/battlefield/battlefield-2042" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/218626-285x380.jpg" alt="Battlefield 2042" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Battlefield 2042</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ubisoft.com/en-us/game/watch-dogs/watch-dogs-legion" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/516575-285x380.jpg" alt="Watch Dogs Legion" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">Watch Dogs Legion</div>
+            </div>
+            <div style="text-align:center;">
+                <a href="https://www.ubisoft.com/en-us/game/for-honor/for-honor" target="_blank">
+                    <img src="https://static-cdn.jtvnw.net/ttv-boxart/491487-285x380.jpg" alt="For Honor" style="width:160px; height:90px; border-radius:8px; box-shadow:0 2px 8px #0002;">
+                </a>
+                <div style="color:white; font-weight:bold; margin-top:5px;">For Honor</div>
+            </div>
+        </div>
+
+        <script>
+        // تأكد من تفعيل أزرار الشريط العلوي (تنزيلاتي/الحساب) بعد تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', function() {
+            var downloadsBtn = document.getElementById('downloads-topbar-btn');
+            if (downloadsBtn) {
+                downloadsBtn.onclick = function(e) {
+                    e.preventDefault();
+                    hideAllPopups();
+                    document.getElementById('downloads-list').style.display = 'block';
+                    renderDownloadedGames();
+                    setSidebarActive();
+                };
+            }
+            var accountBtn = document.getElementById('account-topbar-btn');
+            if (accountBtn) {
+                accountBtn.onclick = function(e) {
+                    e.preventDefault();
+                    hideAllPopups();
+                    document.getElementById('account-section').style.display = 'block';
+                    setSidebarActive();
+                };
+            }
+            var subscribeBtn = document.getElementById('subscribe-btn');
+            if (subscribeBtn) {
+                subscribeBtn.onclick = function() {
+                    document.getElementById('payment-form').style.display = 'flex';
+                    this.style.display = 'none';
+                };
+            }
+        });
+        // زر تنزيلاتي في الشريط العلوي
+        document.getElementById('downloads-topbar-btn').onclick = function(e) {
+            e.preventDefault();
+            hideAllPopups();
+            document.getElementById('downloads-list').style.display = 'block';
+            renderDownloadedGames();
+            setSidebarActive();
+        };
+        // زر الحساب في الشريط العلوي
+        document.getElementById('account-topbar-btn').onclick = function(e) {
+            e.preventDefault();
+            hideAllPopups();
+            document.getElementById('account-section').style.display = 'block';
+            setSidebarActive();
+        };
+        // زر الاشتراك الشهري
+        document.getElementById('subscribe-btn').onclick = function() {
+            document.getElementById('payment-form').style.display = 'flex';
+            this.style.display = 'none';
+        };
+        // زر التقاط صورة للشاشة
+        document.getElementById('screenshot-btn').onclick = function() {
+            if (!window.html2canvas) {
+                var script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+                script.onload = takeScreenshot;
+                document.body.appendChild(script);
+            } else {
+                takeScreenshot();
+            }
+            function takeScreenshot() {
+                html2canvas(document.body, {ignoreElements:el=>el.id==='topbar-spacer'}).then(function(canvas) {
+                    var link = document.createElement('a');
+                    link.download = 'mrgame-screenshot.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            }
+        };
+
+        // تفعيل أزرار الشريط العلوي
+        // الإنجازات
+        document.querySelector('#topbar button:nth-child(1)').onclick = function(e) {
+            e.preventDefault();
+            alert('قريباً: نظام الإنجازات!');
+        };
+        // النقاط
+        document.querySelector('#topbar button:nth-child(2)').onclick = function(e) {
+            e.preventDefault();
+            alert('قريباً: نظام النقاط!');
+        };
+        // الوضع الليلي/النهاري
+        document.querySelector('#topbar button:nth-child(3)').onclick = function(e) {
+            e.preventDefault();
+            let body = document.body;
+            if (!body.classList.contains('dark-mode')) {
+                body.classList.add('dark-mode');
+                this.textContent = '☀️/🌙';
+                body.style.backgroundColor = '#181818';
+            } else {
+                body.classList.remove('dark-mode');
+                this.textContent = '🌙/☀️';
+                body.style.backgroundColor = '';
+            }
+        };
+        // دردشة اللاعبين: تفتح نافذة دردشة حقيقية
+        document.querySelector('#topbar button:nth-child(4)').onclick = function(e) {
+            e.preventDefault();
+            document.getElementById('chat-popup').style.display = 'block';
+        };
+        // تسجيل الدخول
+        document.querySelector('#topbar button:nth-child(5)').onclick = function(e) {
+            e.preventDefault();
+            document.getElementById('login-form').style.display = 'block';
+        };
+
+        // منطق الدردشة البسيطة (محلي فقط)
+        document.getElementById('chat-form').onsubmit = function(e) {
+            e.preventDefault();
+            var input = document.getElementById('chat-input');
+            var msg = input.value.trim();
+            if(msg) {
+                var messages = document.getElementById('chat-messages');
+                var div = document.createElement('div');
+                div.textContent = 'أنت: ' + msg;
+                div.style.marginBottom = '6px';
+                messages.appendChild(div);
+                messages.scrollTop = messages.scrollHeight;
+                input.value = '';
+            }
+        };
+        // تفعيل الأيقونات وفتح النوافذ بشكل متناسق
+        function setSidebarActive(id) {
+            document.querySelectorAll('.sidebar-btn').forEach(btn => btn.classList.remove('active'));
+            if(id) document.getElementById(id).classList.add('active');
+        }
+        // الرئيسية: إغلاق كل النوافذ
+        document.getElementById('home-link').onclick = function(e) {
+            e.preventDefault();
+            hideAllPopups();
+            setSidebarActive('home-link');
+        };
+        // مكتبة الألعاب
+        document.getElementById('library-link').onclick = function(e) {
+            e.preventDefault();
+            hideAllPopups();
+            document.getElementById('games-gallery').scrollIntoView({behavior:'smooth'});
+            setSidebarActive('library-link');
+        };
+        // مركز الألعاب
+        document.getElementById('game-center-link').onclick = function(e) {
+            e.preventDefault();
+            hideAllPopups();
+            document.getElementById('game-center').style.display = 'block';
+            showGameTab('tab-2048');
+            resetTicTacToe();
+            resetMemoryGame();
+            resetSnakeGame();
+            setSidebarActive('game-center-link');
+        };
+        // التنزيلات
+        document.getElementById('downloads-link').onclick = function(e) {
+            e.preventDefault();
+            hideAllPopups();
+            document.getElementById('downloads-list').style.display = 'block';
+            renderDownloadedGames();
+            setSidebarActive('downloads-link');
+        };
+        // الحساب
+        // (تمت معالجة فتح الحساب في الأسطر السفلية مع منطق موحد)
+        // أخبار متحركة ديناميكية
+        const newsArr = [
+            '🔥 تم إضافة ألعاب جديدة إلى مركز الألعاب! جربها الآن.',
+            '🎁 حمل لعبة واحدة مجاناً واشترك للوصول الكامل.',
+            '🏆 قريباً: نظام الإنجازات وجوائز للمستخدمين النشطين.',
+            '💬 دردشة اللاعبين قادمة قريباً! شارك أصدقاءك اللعب.',
+            '⭐ تابعنا على إنستغرام وفيسبوك لأحدث العروض.'
+        ];
+        let tickerIdx = 0;
+        function updateTicker() {
+            const el = document.getElementById('ticker-content');
+            el.textContent = newsArr[tickerIdx];
+            tickerIdx = (tickerIdx + 1) % newsArr.length;
+        }
+        setInterval(updateTicker, 9000);
+        window.addEventListener('DOMContentLoaded', updateTicker);
+            // لعبة الذاكرة (Memory)
+            let memoryCards, memoryFlipped, memoryMatched, memoryLock, memoryTries;
+            function drawMemoryGame() {
+                const ctx = document.getElementById('memory-canvas').getContext('2d');
+                ctx.clearRect(0,0,420,320);
+                for(let i=0;i<12;i++){
+                    let x=20+(i%6)*65, y=20+Math.floor(i/6)*140;
+                    ctx.fillStyle = memoryMatched[i]||memoryFlipped.includes(i)?'#ffd700':'#444';
+                    ctx.fillRect(x, y, 60, 120);
+                    ctx.fillStyle = '#222';
+                    ctx.font = 'bold 2em Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    if(memoryMatched[i]||memoryFlipped.includes(i)) ctx.fillText(memoryCards[i], x+30, y+60);
+                }
+            }
+            function clickMemoryGame(e) {
+                if(memoryLock) return;
+                const rect = e.target.getBoundingClientRect();
+                const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+                for(let i=0;i<12;i++){
+                    let x=20+(i%6)*65, y=20+Math.floor(i/6)*140;
+                    if(mx>=x&&mx<=x+60&&my>=y&&my<=y+120&&!memoryMatched[i]&&!memoryFlipped.includes(i)){
+                        memoryFlipped.push(i);
+                        drawMemoryGame();
+                        if(memoryFlipped.length===2){
+                            memoryLock=true;
+                            setTimeout(()=>{
+                                let [a,b]=memoryFlipped;
+                                if(memoryCards[a]===memoryCards[b]){
+                                    memoryMatched[a]=memoryMatched[b]=true;
+                                }
+                                memoryFlipped=[];
+                                memoryTries++;
+                                drawMemoryGame();
+                                memoryLock=false;
+                                if(memoryMatched.filter(Boolean).length===12){
+                                    document.getElementById('memory-status').textContent='انتهت اللعبة! المحاولات: '+memoryTries;
+                                }
+                            },700);
+                        }
+                        break;
+                    }
+                }
+            }
+            function resetMemoryGame(){
+                let vals = ['🍎','🍌','🍒','🍇','🍉','🍋'];
+                memoryCards = [...vals,...vals].sort(()=>Math.random()-.5);
+                memoryFlipped=[];
+                memoryMatched=Array(12).fill(false);
+                memoryLock=false;
+                memoryTries=0;
+                document.getElementById('memory-status').textContent='';
+                drawMemoryGame();
+            }
+            // لعبة الثعبان (Snake)
+            let snake, snakeDir, snakeFood, snakeInterval, snakeScore, snakeDead;
+            function drawSnakeGame(){
+                const ctx = document.getElementById('snake-canvas').getContext('2d');
+                ctx.clearRect(0,0,420,320);
+                ctx.fillStyle='#28a745';
+                for(const s of snake) ctx.fillRect(s[0]*20,s[1]*20,20,20);
+                ctx.fillStyle='#ffd700';
+                ctx.fillRect(snakeFood[0]*20,snakeFood[1]*20,20,20);
+            }
+            function moveSnake(){
+                if(snakeDead) return;
+                let head = [snake[0][0]+snakeDir[0],snake[0][1]+snakeDir[1]];
+                if(head[0]<0||head[0]>20||head[1]<0||head[1]>15||snake.some(s=>s[0]===head[0]&&s[1]===head[1])){
+                    snakeDead=true;
+                    document.getElementById('snake-status').textContent='انتهت اللعبة! النتيجة: '+snakeScore;
+                    clearInterval(snakeInterval);
+                    return;
+                }
+                snake.unshift(head);
+                if(head[0]===snakeFood[0]&&head[1]===snakeFood[1]){
+                    snakeScore++;
+                    snakeFood=[Math.floor(Math.random()*21),Math.floor(Math.random()*16)];
+                }else{
+                    snake.pop();
+                }
+                drawSnakeGame();
+            }
+            function resetSnakeGame(){
+                snake=[[10,7]];
+                snakeDir=[1,0];
+                snakeFood=[Math.floor(Math.random()*21),Math.floor(Math.random()*16)];
+                snakeScore=0;
+                snakeDead=false;
+                document.getElementById('snake-status').textContent='';
+                drawSnakeGame();
+                clearInterval(snakeInterval);
+                snakeInterval=setInterval(moveSnake,180);
+            }
+            document.addEventListener('keydown',function(e){
+                if(document.getElementById('tab-snake').style.display!=='none'){
+                    if(e.key==='ArrowUp'&&snakeDir[1]!==1)snakeDir=[0,-1];
+                    else if(e.key==='ArrowDown'&&snakeDir[1]!==-1)snakeDir=[0,1];
+                    else if(e.key==='ArrowLeft'&&snakeDir[0]!==1)snakeDir=[-1,0];
+                    else if(e.key==='ArrowRight'&&snakeDir[0]!==-1)snakeDir=[1,0];
+                }
+            });
+            // دالة لإخفاء كل النوافذ المنبثقة
+            function hideAllPopups() {
+                document.getElementById('game-center').style.display = 'none';
+                document.getElementById('downloads-list').style.display = 'none';
+                document.getElementById('account-section').style.display = 'none';
+            }
+            // مركز الألعاب: التبديل بين الألعاب
+            function showGameTab(tabId) {
+                document.querySelectorAll('.game-tab').forEach(tab => tab.style.display = 'none');
+                document.getElementById(tabId).style.display = 'block';
+            }
+            // إرسال الأسهم إلى iframe 2048
+            function sendArrow(key) {
+                const iframe = document.querySelector('#tab-2048 iframe');
+                if (iframe && iframe.contentWindow) {
+                    iframe.contentWindow.dispatchEvent(new KeyboardEvent('keydown', {key: key}));
+                }
+            }
+            // XO: لعبة تيك تاك تو
+            let tttBoard, tttCurrent, tttGameOver;
+            function renderTicTacToe() {
+                let html = '';
+                for (let i = 0; i < 9; i++) {
+                    html += `<button onclick=\"playTicTacToe(${i})\" style=\"width:48px;height:48px;font-size:1.5em;margin:2px;border-radius:7px;background:#222;color:#fff;border:1px solid #444;\">${tttBoard[i]||''}</button>`;
+                    if (i % 3 === 2) html += '<br>';
+                }
+                document.getElementById('tictactoe-board').innerHTML = html;
+            }
+            function playTicTacToe(i) {
+                if (tttGameOver || tttBoard[i]) return;
+                tttBoard[i] = tttCurrent;
+                tttCurrent = tttCurrent === 'X' ? 'O' : 'X';
+                renderTicTacToe();
+                checkTicTacToe();
+            }
+            function checkTicTacToe() {
+                const wins = [
+                    [0,1,2],[3,4,5],[6,7,8],
+                    [0,3,6],[1,4,7],[2,5,8],
+                    [0,4,8],[2,4,6]
+                ];
+                for (const w of wins) {
+                    if (tttBoard[w[0]] && tttBoard[w[0]] === tttBoard[w[1]] && tttBoard[w[1]] === tttBoard[w[2]]) {
+                        document.getElementById('tictactoe-status').textContent = `الفائز: ${tttBoard[w[0]]}`;
+                        tttGameOver = true;
+                        return;
+                    }
+                }
+                if (tttBoard.every(x=>x)) {
+                    document.getElementById('tictactoe-status').textContent = 'تعادل!';
+                    tttGameOver = true;
+                    return;
+                }
+                document.getElementById('tictactoe-status').textContent = `الدور: ${tttCurrent}`;
+            }
+            function resetTicTacToe() {
+                tttBoard = Array(9).fill('');
+                tttCurrent = 'X';
+                tttGameOver = false;
+                renderTicTacToe();
+                checkTicTacToe();
+            }
+            // عند فتح مركز الألعاب، أخفِ كل النوافذ الأخرى ثم أظهر مركز الألعاب
+            document.getElementById('game-center-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                hideAllPopups();
+                document.getElementById('game-center').style.display = 'block';
+                showGameTab('tab-2048');
+                resetTicTacToe();
+                resetMemoryGame();
+                resetSnakeGame();
+            });
+            // عند فتح واجهة التنزيلات، أخفِ كل النوافذ الأخرى ثم أظهر التنزيلات (تمت المعالجة أعلاه)
+            // عند فتح واجهة الحساب، أخفِ كل النوافذ الأخرى ثم أظهر الحساب
+            document.getElementById('account-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                hideAllPopups();
+                document.getElementById('account-section').style.display = 'block';
+                setSidebarActive('account-link');
+            });
+            // عرض واجهة التنزيلات عند الضغط على أيقونة التنزيلات (تمت المعالجة أعلاه)
+            // عرض مركز الألعاب عند الضغط على أيقونة مركز الألعاب
+            document.getElementById('game-center-link').onclick = function(e) {
+                e.preventDefault();
+                document.getElementById('game-center').style.display = 'block';
+            };
+            // عرض واجهة الحساب عند الضغط على أيقونة الحساب (إزالة التكرار)
+            // (تمت المعالجة أعلاه)
+            // حفظ الألعاب التي تم تحميلها من طرف الزوار
+            // حفظ الألعاب التي تم تحميلها من طرف الزوار (تحميل مجاني لمرة واحدة فقط)
+            function saveDownloadedGame(game) {
+                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
+                let paid = localStorage.getItem('isPaid') === '1';
+                if (!paid && games.length >= 1) {
+                    // إذا لم يدفع المستخدم واشترى لعبة واحدة بالفعل
+                    alert('يمكنك تحميل لعبة واحدة مجاناً فقط. اشترك للوصول الكامل!');
+                    var btn = document.getElementById('show-search-link');
+                    btn.disabled = true;
+                    btn.textContent = 'اشترك لتحميل المزيد';
+                    btn.style.background = '#888';
+                    return;
+                }
+                if (!games.includes(game)) {
+                    games.push(game);
+                    localStorage.setItem('downloadedGames', JSON.stringify(games));
+                }
+            }
+            // عرض قائمة الألعاب المحفوظة
+            function renderDownloadedGames() {
+                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
+                let ul = document.getElementById('downloads-ul');
+                ul.innerHTML = games.length ? games.map(g=>`<li style='margin-bottom:7px;'>🎮 ${g}</li>`).join('') : '<li style="color:#aaa;">لا يوجد ألعاب بعد</li>';
+            }
+            // عند فتح واجهة التنزيلات، عرض القائمة
+            document.getElementById('downloads-link').addEventListener('click', renderDownloadedGames);
+            // عند الضغط على زر البحث، احفظ اللعبة وافتح رابط التحميل إذا كان الزر غير معطل
+            document.getElementById('show-search-link').addEventListener('click', function() {
+                if (this.disabled) return;
+                var game = document.getElementById('game-search-input').value.trim();
+                if (game) {
+                    saveDownloadedGame(game);
+                    // فتح رابط التحميل فقط إذا لم يتم تعطيل الزر
+                    let paid = localStorage.getItem('isPaid') === '1';
+                    let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
+                    if (paid || games.length <= 1) {
+                        var url = 'https://www.google.com/search?q=' + encodeURIComponent(game + ' تحميل') + '&btnI=1';
+                        window.open(url, '_blank');
+                    }
+                }
+            });
+            // عند تحميل الصفحة: تحقق من حالة الدفع وعدد الألعاب، وتهيئة الألعاب البسيطة
+            window.addEventListener('DOMContentLoaded', function() {
+                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
+                let paid = localStorage.getItem('isPaid') === '1';
+                let btn = document.getElementById('show-search-link');
+                if (!paid && games.length >= 1) {
+                    btn.disabled = true;
+                    btn.textContent = 'اشترك لتحميل المزيد';
+                    btn.style.background = '#888';
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
+                    btn.style.background = '#28a745';
+                }
+                resetMemoryGame();
+                resetSnakeGame();
+            });
+            // معالجة دفع الاشتراك (وهمية)
+            document.getElementById('payment-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('تم الدفع بنجاح! شكراً لاشتراكك.');
+                localStorage.setItem('isPaid', '1');
+                document.getElementById('account-section').style.display = 'none';
+                // إعادة تفعيل زر التحميل
+                var btn = document.getElementById('show-search-link');
+                btn.disabled = false;
+                btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
+                btn.style.background = '#28a745';
+            });
+
+            // إخفاء واجهة تسجيل الدخول عند تسجيل الدخول
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                document.getElementById('login-form').style.display = 'none';
+            });
+        </script>
+        <!-- فوتر الحسابات -->
+        <footer style="background: rgba(0,0,0,0.7); color: #fff; padding: 24px 0 12px 0; margin-top: 40px; text-align: center; border-radius: 16px 16px 0 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+            <div style="margin-bottom: 10px; font-size: 1.2em; font-weight: bold; letter-spacing: 1px;">تابعني على حساباتي</div>
+            <div style="display: flex; justify-content: center; gap: 30px; align-items: center; flex-wrap: wrap;">
+                <a href="https://www.instagram.com/bnmaroine_/?__pwa=1" target="_blank" style="color: #E1306C; text-decoration: none; font-size: 1.1em; display: flex; align-items: center; gap: 8px;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram" style="width: 28px; vertical-align: middle; border-radius: 6px;"> Instagram
+                </a>
+                <a href="https://www.facebook.com/groups/173665882674078/user/100041343863053/?landing_associated_id=7724219947593931&landing_type=user_signals_awards&notif_id=1697563517199908&notif_t=user_signal_award&ref=notif&_rdc=1&_rdr#" target="_blank" style="color: #1877F3; text-decoration: none; font-size: 1.1em; display: flex; align-items: center; gap: 8px;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook" style="width: 28px; vertical-align: middle; border-radius: 6px;"> Facebook
+                </a>
+            </div>
+            <div style="margin-top: 18px; font-size: 0.95em; color: #ccc;">&copy; 2025 MR GAME. All rights reserved.</div>
+        </footer>
+    </body>
+</html>
