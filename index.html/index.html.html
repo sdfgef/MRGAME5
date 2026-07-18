@@ -504,55 +504,54 @@
         </div>
 
         <script>
-        // تأكد من تفعيل أزرار الشريط العلوي (تنزيلاتي/الحساب) بعد تحميل الصفحة
-        window.addEventListener('DOMContentLoaded', function() {
-            var downloadsBtn = document.getElementById('downloads-topbar-btn');
-            if (downloadsBtn) {
-                downloadsBtn.onclick = function(e) {
-                    e.preventDefault();
-                    hideAllPopups();
-                    document.getElementById('downloads-list').style.display = 'block';
-                    renderDownloadedGames();
-                    setSidebarActive();
-                };
-            }
-            var accountBtn = document.getElementById('account-topbar-btn');
-            if (accountBtn) {
-                accountBtn.onclick = function(e) {
-                    e.preventDefault();
-                    hideAllPopups();
-                    document.getElementById('account-section').style.display = 'block';
-                    setSidebarActive();
-                };
-            }
-            var subscribeBtn = document.getElementById('subscribe-btn');
-            if (subscribeBtn) {
-                subscribeBtn.onclick = function() {
-                    document.getElementById('payment-form').style.display = 'flex';
-                    this.style.display = 'none';
-                };
-            }
-        });
-        // زر تنزيلاتي في الشريط العلوي
-        document.getElementById('downloads-topbar-btn').onclick = function(e) {
-            e.preventDefault();
+        // ===== أدوات مشتركة (Shared utilities) =====
+        const POPUP_IDS = ['game-center', 'downloads-list', 'account-section'];
+        const SEARCH_BTN_HTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
+
+        function $(id) { return document.getElementById(id); }
+        function getDownloadedGames() { return JSON.parse(localStorage.getItem('downloadedGames') || '[]'); }
+        function isPaid() { return localStorage.getItem('isPaid') === '1'; }
+        function hideAllPopups() {
+            POPUP_IDS.forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
+        }
+        function openPopup(id, { sidebarId, onOpen } = {}) {
             hideAllPopups();
-            document.getElementById('downloads-list').style.display = 'block';
-            renderDownloadedGames();
-            setSidebarActive();
-        };
-        // زر الحساب في الشريط العلوي
-        document.getElementById('account-topbar-btn').onclick = function(e) {
+            $(id).style.display = 'block';
+            if (onOpen) onOpen();
+            setSidebarActive(sidebarId);
+        }
+        function setDownloadButtonState(enabled) {
+            const btn = $('show-search-link');
+            if (!btn) return;
+            btn.disabled = !enabled;
+            if (enabled) {
+                btn.innerHTML = SEARCH_BTN_HTML;
+                btn.style.background = '#28a745';
+            } else {
+                btn.textContent = 'اشترك لتحميل المزيد';
+                btn.style.background = '#888';
+            }
+        }
+        function showSubscribeForm() {
+            $('payment-form').style.display = 'flex';
+            $('subscribe-btn').style.display = 'none';
+        }
+        function getGameCtx(canvasId) {
+            const ctx = $(canvasId).getContext('2d');
+            ctx.clearRect(0, 0, 420, 320);
+            return ctx;
+        }
+
+        // أزرار الشريط العلوي: تنزيلاتي / الحساب / الاشتراك
+        $('downloads-topbar-btn').onclick = function(e) {
             e.preventDefault();
-            hideAllPopups();
-            document.getElementById('account-section').style.display = 'block';
-            setSidebarActive();
+            openPopup('downloads-list', { onOpen: renderDownloadedGames });
         };
-        // زر الاشتراك الشهري
-        document.getElementById('subscribe-btn').onclick = function() {
-            document.getElementById('payment-form').style.display = 'flex';
-            this.style.display = 'none';
+        $('account-topbar-btn').onclick = function(e) {
+            e.preventDefault();
+            openPopup('account-section');
         };
+        $('subscribe-btn').onclick = showSubscribeForm;
         // زر التقاط صورة للشاشة
         document.getElementById('screenshot-btn').onclick = function() {
             if (!window.html2canvas) {
@@ -643,23 +642,20 @@
             setSidebarActive('library-link');
         };
         // مركز الألعاب
-        document.getElementById('game-center-link').onclick = function(e) {
-            e.preventDefault();
-            hideAllPopups();
-            document.getElementById('game-center').style.display = 'block';
+        function initGameCenter() {
             showGameTab('tab-2048');
             resetTicTacToe();
             resetMemoryGame();
             resetSnakeGame();
-            setSidebarActive('game-center-link');
+        }
+        document.getElementById('game-center-link').onclick = function(e) {
+            e.preventDefault();
+            openPopup('game-center', { sidebarId: 'game-center-link', onOpen: initGameCenter });
         };
         // التنزيلات
         document.getElementById('downloads-link').onclick = function(e) {
             e.preventDefault();
-            hideAllPopups();
-            document.getElementById('downloads-list').style.display = 'block';
-            renderDownloadedGames();
-            setSidebarActive('downloads-link');
+            openPopup('downloads-list', { sidebarId: 'downloads-link', onOpen: renderDownloadedGames });
         };
         // الحساب
         // (تمت معالجة فتح الحساب في الأسطر السفلية مع منطق موحد)
@@ -682,8 +678,7 @@
             // لعبة الذاكرة (Memory)
             let memoryCards, memoryFlipped, memoryMatched, memoryLock, memoryTries;
             function drawMemoryGame() {
-                const ctx = document.getElementById('memory-canvas').getContext('2d');
-                ctx.clearRect(0,0,420,320);
+                const ctx = getGameCtx('memory-canvas');
                 for(let i=0;i<12;i++){
                     let x=20+(i%6)*65, y=20+Math.floor(i/6)*140;
                     ctx.fillStyle = memoryMatched[i]||memoryFlipped.includes(i)?'#ffd700':'#444';
@@ -737,8 +732,7 @@
             // لعبة الثعبان (Snake)
             let snake, snakeDir, snakeFood, snakeInterval, snakeScore, snakeDead;
             function drawSnakeGame(){
-                const ctx = document.getElementById('snake-canvas').getContext('2d');
-                ctx.clearRect(0,0,420,320);
+                const ctx = getGameCtx('snake-canvas');
                 ctx.fillStyle='#28a745';
                 for(const s of snake) ctx.fillRect(s[0]*20,s[1]*20,20,20);
                 ctx.fillStyle='#ffd700';
@@ -781,12 +775,6 @@
                     else if(e.key==='ArrowRight'&&snakeDir[0]!==-1)snakeDir=[1,0];
                 }
             });
-            // دالة لإخفاء كل النوافذ المنبثقة
-            function hideAllPopups() {
-                document.getElementById('game-center').style.display = 'none';
-                document.getElementById('downloads-list').style.display = 'none';
-                document.getElementById('account-section').style.display = 'none';
-            }
             // مركز الألعاب: التبديل بين الألعاب
             function showGameTab(tabId) {
                 document.querySelectorAll('.game-tab').forEach(tab => tab.style.display = 'none');
@@ -843,44 +831,18 @@
                 renderTicTacToe();
                 checkTicTacToe();
             }
-            // عند فتح مركز الألعاب، أخفِ كل النوافذ الأخرى ثم أظهر مركز الألعاب
-            document.getElementById('game-center-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                hideAllPopups();
-                document.getElementById('game-center').style.display = 'block';
-                showGameTab('tab-2048');
-                resetTicTacToe();
-                resetMemoryGame();
-                resetSnakeGame();
-            });
-            // عند فتح واجهة التنزيلات، أخفِ كل النوافذ الأخرى ثم أظهر التنزيلات (تمت المعالجة أعلاه)
             // عند فتح واجهة الحساب، أخفِ كل النوافذ الأخرى ثم أظهر الحساب
             document.getElementById('account-link').addEventListener('click', function(e) {
                 e.preventDefault();
-                hideAllPopups();
-                document.getElementById('account-section').style.display = 'block';
-                setSidebarActive('account-link');
+                openPopup('account-section', { sidebarId: 'account-link' });
             });
-            // عرض واجهة التنزيلات عند الضغط على أيقونة التنزيلات (تمت المعالجة أعلاه)
-            // عرض مركز الألعاب عند الضغط على أيقونة مركز الألعاب
-            document.getElementById('game-center-link').onclick = function(e) {
-                e.preventDefault();
-                document.getElementById('game-center').style.display = 'block';
-            };
-            // عرض واجهة الحساب عند الضغط على أيقونة الحساب (إزالة التكرار)
-            // (تمت المعالجة أعلاه)
             // حفظ الألعاب التي تم تحميلها من طرف الزوار
             // حفظ الألعاب التي تم تحميلها من طرف الزوار (تحميل مجاني لمرة واحدة فقط)
             function saveDownloadedGame(game) {
-                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
-                let paid = localStorage.getItem('isPaid') === '1';
-                if (!paid && games.length >= 1) {
-                    // إذا لم يدفع المستخدم واشترى لعبة واحدة بالفعل
+                let games = getDownloadedGames();
+                if (!isPaid() && games.length >= 1) {
                     alert('يمكنك تحميل لعبة واحدة مجاناً فقط. اشترك للوصول الكامل!');
-                    var btn = document.getElementById('show-search-link');
-                    btn.disabled = true;
-                    btn.textContent = 'اشترك لتحميل المزيد';
-                    btn.style.background = '#888';
+                    setDownloadButtonState(false);
                     return;
                 }
                 if (!games.includes(game)) {
@@ -890,7 +852,7 @@
             }
             // عرض قائمة الألعاب المحفوظة
             function renderDownloadedGames() {
-                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
+                let games = getDownloadedGames();
                 let ul = document.getElementById('downloads-ul');
                 ul.innerHTML = games.length ? games.map(g=>`<li style='margin-bottom:7px;'>🎮 ${g}</li>`).join('') : '<li style="color:#aaa;">لا يوجد ألعاب بعد</li>';
             }
@@ -902,10 +864,7 @@
                 var game = document.getElementById('game-search-input').value.trim();
                 if (game) {
                     saveDownloadedGame(game);
-                    // فتح رابط التحميل فقط إذا لم يتم تعطيل الزر
-                    let paid = localStorage.getItem('isPaid') === '1';
-                    let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
-                    if (paid || games.length <= 1) {
+                    if (isPaid() || getDownloadedGames().length <= 1) {
                         var url = 'https://www.google.com/search?q=' + encodeURIComponent(game + ' تحميل') + '&btnI=1';
                         window.open(url, '_blank');
                     }
@@ -913,18 +872,8 @@
             });
             // عند تحميل الصفحة: تحقق من حالة الدفع وعدد الألعاب، وتهيئة الألعاب البسيطة
             window.addEventListener('DOMContentLoaded', function() {
-                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
-                let paid = localStorage.getItem('isPaid') === '1';
-                let btn = document.getElementById('show-search-link');
-                if (!paid && games.length >= 1) {
-                    btn.disabled = true;
-                    btn.textContent = 'اشترك لتحميل المزيد';
-                    btn.style.background = '#888';
-                } else {
-                    btn.disabled = false;
-                    btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
-                    btn.style.background = '#28a745';
-                }
+                let games = getDownloadedGames();
+                setDownloadButtonState(isPaid() || games.length < 1);
                 resetMemoryGame();
                 resetSnakeGame();
             });
@@ -934,11 +883,7 @@
                 alert('تم الدفع بنجاح! شكراً لاشتراكك.');
                 localStorage.setItem('isPaid', '1');
                 document.getElementById('account-section').style.display = 'none';
-                // إعادة تفعيل زر التحميل
-                var btn = document.getElementById('show-search-link');
-                btn.disabled = false;
-                btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
-                btn.style.background = '#28a745';
+                setDownloadButtonState(true);
             });
 
             // إخفاء واجهة تسجيل الدخول عند تسجيل الدخول
