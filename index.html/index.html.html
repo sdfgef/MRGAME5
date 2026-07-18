@@ -504,6 +504,54 @@
         </div>
 
         <script>
+        // أدوات مساعدة للتعامل الآمن مع التخزين المحلي (localStorage قد يرمي استثناءً
+        // في وضع التصفح الخاص أو عند امتلاء المساحة، وقد تكون البيانات المخزنة تالفة)
+        function safeGetJSON(key, fallback) {
+            try {
+                var raw = localStorage.getItem(key);
+                if (raw === null || raw === undefined) return fallback;
+                return JSON.parse(raw);
+            } catch (err) {
+                console.error('تعذّر قراءة "' + key + '" من التخزين المحلي:', err);
+                return fallback;
+            }
+        }
+        function safeSetJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (err) {
+                console.error('تعذّر حفظ "' + key + '" في التخزين المحلي:', err);
+                return false;
+            }
+        }
+        function safeGetItem(key) {
+            try {
+                return localStorage.getItem(key);
+            } catch (err) {
+                console.error('تعذّر قراءة "' + key + '" من التخزين المحلي:', err);
+                return null;
+            }
+        }
+        function safeSetItem(key, value) {
+            try {
+                localStorage.setItem(key, value);
+                return true;
+            } catch (err) {
+                console.error('تعذّر حفظ "' + key + '" في التخزين المحلي:', err);
+                return false;
+            }
+        }
+        // ربط معالج نقر بأمان: يتجاهل العناصر غير الموجودة بدل رمي استثناء يوقف باقي السكربت
+        function setOnClick(selector, handler) {
+            var el = typeof selector === 'string' ? document.querySelector(selector) : selector;
+            if (el) {
+                el.onclick = handler;
+            } else {
+                console.warn('لم يتم العثور على العنصر لربط الحدث:', selector);
+            }
+            return el;
+        }
         // تأكد من تفعيل أزرار الشريط العلوي (تنزيلاتي/الحساب) بعد تحميل الصفحة
         window.addEventListener('DOMContentLoaded', function() {
             var downloadsBtn = document.getElementById('downloads-topbar-btn');
@@ -554,38 +602,50 @@
             this.style.display = 'none';
         };
         // زر التقاط صورة للشاشة
-        document.getElementById('screenshot-btn').onclick = function() {
+        setOnClick('#screenshot-btn', function() {
             if (!window.html2canvas) {
                 var script = document.createElement('script');
                 script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
                 script.onload = takeScreenshot;
+                script.onerror = function() {
+                    console.error('فشل تحميل مكتبة html2canvas.');
+                    alert('تعذّر تحميل أداة التقاط الصورة. تحقق من اتصالك بالإنترنت وحاول مجدداً.');
+                };
                 document.body.appendChild(script);
             } else {
                 takeScreenshot();
             }
             function takeScreenshot() {
+                if (typeof html2canvas !== 'function') {
+                    console.error('html2canvas غير متاح.');
+                    alert('تعذّر التقاط صورة للشاشة حالياً.');
+                    return;
+                }
                 html2canvas(document.body, {ignoreElements:el=>el.id==='topbar-spacer'}).then(function(canvas) {
                     var link = document.createElement('a');
                     link.download = 'mrgame-screenshot.png';
                     link.href = canvas.toDataURL();
                     link.click();
+                }).catch(function(err) {
+                    console.error('فشل التقاط صورة للشاشة:', err);
+                    alert('حدث خطأ أثناء التقاط صورة للشاشة.');
                 });
             }
-        };
+        });
 
         // تفعيل أزرار الشريط العلوي
         // الإنجازات
-        document.querySelector('#topbar button:nth-child(1)').onclick = function(e) {
+        setOnClick('.topbar button:nth-child(1)', function(e) {
             e.preventDefault();
             alert('قريباً: نظام الإنجازات!');
-        };
+        });
         // النقاط
-        document.querySelector('#topbar button:nth-child(2)').onclick = function(e) {
+        setOnClick('.topbar button:nth-child(2)', function(e) {
             e.preventDefault();
             alert('قريباً: نظام النقاط!');
-        };
+        });
         // الوضع الليلي/النهاري
-        document.querySelector('#topbar button:nth-child(3)').onclick = function(e) {
+        setOnClick('.topbar button:nth-child(3)', function(e) {
             e.preventDefault();
             let body = document.body;
             if (!body.classList.contains('dark-mode')) {
@@ -597,17 +657,13 @@
                 this.textContent = '🌙/☀️';
                 body.style.backgroundColor = '';
             }
-        };
+        });
         // دردشة اللاعبين: تفتح نافذة دردشة حقيقية
-        document.querySelector('#topbar button:nth-child(4)').onclick = function(e) {
+        setOnClick('.topbar button:nth-child(4)', function(e) {
             e.preventDefault();
-            document.getElementById('chat-popup').style.display = 'block';
-        };
-        // تسجيل الدخول
-        document.querySelector('#topbar button:nth-child(5)').onclick = function(e) {
-            e.preventDefault();
-            document.getElementById('login-form').style.display = 'block';
-        };
+            var chat = document.getElementById('chat-popup');
+            if (chat) chat.style.display = 'block';
+        });
 
         // منطق الدردشة البسيطة (محلي فقط)
         document.getElementById('chat-form').onsubmit = function(e) {
@@ -796,7 +852,12 @@
             function sendArrow(key) {
                 const iframe = document.querySelector('#tab-2048 iframe');
                 if (iframe && iframe.contentWindow) {
-                    iframe.contentWindow.dispatchEvent(new KeyboardEvent('keydown', {key: key}));
+                    try {
+                        iframe.contentWindow.dispatchEvent(new KeyboardEvent('keydown', {key: key}));
+                    } catch (err) {
+                        // اللعبة مستضافة على نطاق مختلف؛ لا يمكن إرسال الأحداث إليها لأسباب أمنية
+                        console.warn('تعذّر إرسال المفتاح إلى لعبة 2048 (قيود النطاق المختلف):', err);
+                    }
                 }
             }
             // XO: لعبة تيك تاك تو
@@ -872,26 +933,31 @@
             // حفظ الألعاب التي تم تحميلها من طرف الزوار
             // حفظ الألعاب التي تم تحميلها من طرف الزوار (تحميل مجاني لمرة واحدة فقط)
             function saveDownloadedGame(game) {
-                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
-                let paid = localStorage.getItem('isPaid') === '1';
+                let games = safeGetJSON('downloadedGames', []);
+                let paid = safeGetItem('isPaid') === '1';
+                if (!Array.isArray(games)) games = [];
                 if (!paid && games.length >= 1) {
                     // إذا لم يدفع المستخدم واشترى لعبة واحدة بالفعل
                     alert('يمكنك تحميل لعبة واحدة مجاناً فقط. اشترك للوصول الكامل!');
                     var btn = document.getElementById('show-search-link');
-                    btn.disabled = true;
-                    btn.textContent = 'اشترك لتحميل المزيد';
-                    btn.style.background = '#888';
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.textContent = 'اشترك لتحميل المزيد';
+                        btn.style.background = '#888';
+                    }
                     return;
                 }
                 if (!games.includes(game)) {
                     games.push(game);
-                    localStorage.setItem('downloadedGames', JSON.stringify(games));
+                    safeSetJSON('downloadedGames', games);
                 }
             }
             // عرض قائمة الألعاب المحفوظة
             function renderDownloadedGames() {
-                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
+                let games = safeGetJSON('downloadedGames', []);
+                if (!Array.isArray(games)) games = [];
                 let ul = document.getElementById('downloads-ul');
+                if (!ul) return;
                 ul.innerHTML = games.length ? games.map(g=>`<li style='margin-bottom:7px;'>🎮 ${g}</li>`).join('') : '<li style="color:#aaa;">لا يوجد ألعاب بعد</li>';
             }
             // عند فتح واجهة التنزيلات، عرض القائمة
@@ -899,12 +965,14 @@
             // عند الضغط على زر البحث، احفظ اللعبة وافتح رابط التحميل إذا كان الزر غير معطل
             document.getElementById('show-search-link').addEventListener('click', function() {
                 if (this.disabled) return;
-                var game = document.getElementById('game-search-input').value.trim();
+                var input = document.getElementById('game-search-input');
+                var game = input ? input.value.trim() : '';
                 if (game) {
                     saveDownloadedGame(game);
                     // فتح رابط التحميل فقط إذا لم يتم تعطيل الزر
-                    let paid = localStorage.getItem('isPaid') === '1';
-                    let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
+                    let paid = safeGetItem('isPaid') === '1';
+                    let games = safeGetJSON('downloadedGames', []);
+                    if (!Array.isArray(games)) games = [];
                     if (paid || games.length <= 1) {
                         var url = 'https://www.google.com/search?q=' + encodeURIComponent(game + ' تحميل') + '&btnI=1';
                         window.open(url, '_blank');
@@ -913,17 +981,20 @@
             });
             // عند تحميل الصفحة: تحقق من حالة الدفع وعدد الألعاب، وتهيئة الألعاب البسيطة
             window.addEventListener('DOMContentLoaded', function() {
-                let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
-                let paid = localStorage.getItem('isPaid') === '1';
+                let games = safeGetJSON('downloadedGames', []);
+                if (!Array.isArray(games)) games = [];
+                let paid = safeGetItem('isPaid') === '1';
                 let btn = document.getElementById('show-search-link');
-                if (!paid && games.length >= 1) {
-                    btn.disabled = true;
-                    btn.textContent = 'اشترك لتحميل المزيد';
-                    btn.style.background = '#888';
-                } else {
-                    btn.disabled = false;
-                    btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
-                    btn.style.background = '#28a745';
+                if (btn) {
+                    if (!paid && games.length >= 1) {
+                        btn.disabled = true;
+                        btn.textContent = 'اشترك لتحميل المزيد';
+                        btn.style.background = '#888';
+                    } else {
+                        btn.disabled = false;
+                        btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
+                        btn.style.background = '#28a745';
+                    }
                 }
                 resetMemoryGame();
                 resetSnakeGame();
@@ -932,19 +1003,23 @@
             document.getElementById('payment-form').addEventListener('submit', function(e) {
                 e.preventDefault();
                 alert('تم الدفع بنجاح! شكراً لاشتراكك.');
-                localStorage.setItem('isPaid', '1');
-                document.getElementById('account-section').style.display = 'none';
+                safeSetItem('isPaid', '1');
+                var accountSection = document.getElementById('account-section');
+                if (accountSection) accountSection.style.display = 'none';
                 // إعادة تفعيل زر التحميل
                 var btn = document.getElementById('show-search-link');
-                btn.disabled = false;
-                btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
-                btn.style.background = '#28a745';
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="بحث" style="width: 22px; height: 22px; vertical-align: middle; margin-left: 2px; filter: invert(18%) sepia(99%) saturate(7482%) hue-rotate(-7deg) brightness(1.1);"> ابحث عن تحميل';
+                    btn.style.background = '#28a745';
+                }
             });
 
             // إخفاء واجهة تسجيل الدخول عند تسجيل الدخول
             document.getElementById('login-form').addEventListener('submit', function(e) {
                 e.preventDefault();
-                document.getElementById('login-form').style.display = 'none';
+                var loginForm = document.getElementById('login-form');
+                if (loginForm) loginForm.style.display = 'none';
             });
         </script>
         <!-- فوتر الحسابات -->
