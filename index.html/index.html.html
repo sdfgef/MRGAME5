@@ -4,6 +4,7 @@
         <title>MR GAME</title>
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5634362197107617"
             crossorigin="anonymous"></script>
+        <script src="../src/gameLogic.js"></script>
         <style>
             body {
                 background-image: url('https://agatton.com/wp-content/uploads/2023/10/Positive-Gaming-Experience.jpg');
@@ -708,14 +709,14 @@
                             memoryLock=true;
                             setTimeout(()=>{
                                 let [a,b]=memoryFlipped;
-                                if(memoryCards[a]===memoryCards[b]){
+                                if(GameLogic.isMemoryMatch(memoryCards,a,b)){
                                     memoryMatched[a]=memoryMatched[b]=true;
                                 }
                                 memoryFlipped=[];
                                 memoryTries++;
                                 drawMemoryGame();
                                 memoryLock=false;
-                                if(memoryMatched.filter(Boolean).length===12){
+                                if(GameLogic.isMemoryComplete(memoryMatched)){
                                     document.getElementById('memory-status').textContent='انتهت اللعبة! المحاولات: '+memoryTries;
                                 }
                             },700);
@@ -725,8 +726,7 @@
                 }
             }
             function resetMemoryGame(){
-                let vals = ['🍎','🍌','🍒','🍇','🍉','🍋'];
-                memoryCards = [...vals,...vals].sort(()=>Math.random()-.5);
+                memoryCards = GameLogic.createMemoryDeck();
                 memoryFlipped=[];
                 memoryMatched=Array(12).fill(false);
                 memoryLock=false;
@@ -746,28 +746,25 @@
             }
             function moveSnake(){
                 if(snakeDead) return;
-                let head = [snake[0][0]+snakeDir[0],snake[0][1]+snakeDir[1]];
-                if(head[0]<0||head[0]>20||head[1]<0||head[1]>15||snake.some(s=>s[0]===head[0]&&s[1]===head[1])){
+                let next = GameLogic.nextSnakeState({snake:snake,dir:snakeDir,food:snakeFood,score:snakeScore,dead:snakeDead});
+                if(next.dead){
                     snakeDead=true;
                     document.getElementById('snake-status').textContent='انتهت اللعبة! النتيجة: '+snakeScore;
                     clearInterval(snakeInterval);
                     return;
                 }
-                snake.unshift(head);
-                if(head[0]===snakeFood[0]&&head[1]===snakeFood[1]){
-                    snakeScore++;
-                    snakeFood=[Math.floor(Math.random()*21),Math.floor(Math.random()*16)];
-                }else{
-                    snake.pop();
-                }
+                snake=next.snake;
+                snakeFood=next.food;
+                snakeScore=next.score;
                 drawSnakeGame();
             }
             function resetSnakeGame(){
-                snake=[[10,7]];
-                snakeDir=[1,0];
-                snakeFood=[Math.floor(Math.random()*21),Math.floor(Math.random()*16)];
-                snakeScore=0;
-                snakeDead=false;
+                let init = GameLogic.createInitialSnakeState();
+                snake=init.snake;
+                snakeDir=init.dir;
+                snakeFood=init.food;
+                snakeScore=init.score;
+                snakeDead=init.dead;
                 document.getElementById('snake-status').textContent='';
                 drawSnakeGame();
                 clearInterval(snakeInterval);
@@ -775,10 +772,7 @@
             }
             document.addEventListener('keydown',function(e){
                 if(document.getElementById('tab-snake').style.display!=='none'){
-                    if(e.key==='ArrowUp'&&snakeDir[1]!==1)snakeDir=[0,-1];
-                    else if(e.key==='ArrowDown'&&snakeDir[1]!==-1)snakeDir=[0,1];
-                    else if(e.key==='ArrowLeft'&&snakeDir[0]!==1)snakeDir=[-1,0];
-                    else if(e.key==='ArrowRight'&&snakeDir[0]!==-1)snakeDir=[1,0];
+                    snakeDir=GameLogic.getNextSnakeDirection(snakeDir,e.key);
                 }
             });
             // دالة لإخفاء كل النوافذ المنبثقة
@@ -812,24 +806,18 @@
             function playTicTacToe(i) {
                 if (tttGameOver || tttBoard[i]) return;
                 tttBoard[i] = tttCurrent;
-                tttCurrent = tttCurrent === 'X' ? 'O' : 'X';
+                tttCurrent = GameLogic.getNextPlayer(tttCurrent);
                 renderTicTacToe();
                 checkTicTacToe();
             }
             function checkTicTacToe() {
-                const wins = [
-                    [0,1,2],[3,4,5],[6,7,8],
-                    [0,3,6],[1,4,7],[2,5,8],
-                    [0,4,8],[2,4,6]
-                ];
-                for (const w of wins) {
-                    if (tttBoard[w[0]] && tttBoard[w[0]] === tttBoard[w[1]] && tttBoard[w[1]] === tttBoard[w[2]]) {
-                        document.getElementById('tictactoe-status').textContent = `الفائز: ${tttBoard[w[0]]}`;
-                        tttGameOver = true;
-                        return;
-                    }
+                const status = GameLogic.getTicTacToeStatus(tttBoard);
+                if (status.winner) {
+                    document.getElementById('tictactoe-status').textContent = `الفائز: ${status.winner}`;
+                    tttGameOver = true;
+                    return;
                 }
-                if (tttBoard.every(x=>x)) {
+                if (status.draw) {
                     document.getElementById('tictactoe-status').textContent = 'تعادل!';
                     tttGameOver = true;
                     return;
@@ -837,7 +825,7 @@
                 document.getElementById('tictactoe-status').textContent = `الدور: ${tttCurrent}`;
             }
             function resetTicTacToe() {
-                tttBoard = Array(9).fill('');
+                tttBoard = GameLogic.createEmptyTicTacToeBoard();
                 tttCurrent = 'X';
                 tttGameOver = false;
                 renderTicTacToe();
@@ -874,7 +862,7 @@
             function saveDownloadedGame(game) {
                 let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
                 let paid = localStorage.getItem('isPaid') === '1';
-                if (!paid && games.length >= 1) {
+                if (!GameLogic.canSaveGame(games, paid)) {
                     // إذا لم يدفع المستخدم واشترى لعبة واحدة بالفعل
                     alert('يمكنك تحميل لعبة واحدة مجاناً فقط. اشترك للوصول الكامل!');
                     var btn = document.getElementById('show-search-link');
@@ -883,9 +871,9 @@
                     btn.style.background = '#888';
                     return;
                 }
-                if (!games.includes(game)) {
-                    games.push(game);
-                    localStorage.setItem('downloadedGames', JSON.stringify(games));
+                let updated = GameLogic.addDownloadedGame(games, game);
+                if (updated.length !== games.length) {
+                    localStorage.setItem('downloadedGames', JSON.stringify(updated));
                 }
             }
             // عرض قائمة الألعاب المحفوظة
@@ -905,7 +893,7 @@
                     // فتح رابط التحميل فقط إذا لم يتم تعطيل الزر
                     let paid = localStorage.getItem('isPaid') === '1';
                     let games = JSON.parse(localStorage.getItem('downloadedGames') || '[]');
-                    if (paid || games.length <= 1) {
+                    if (GameLogic.shouldOpenDownloadLink(games, paid)) {
                         var url = 'https://www.google.com/search?q=' + encodeURIComponent(game + ' تحميل') + '&btnI=1';
                         window.open(url, '_blank');
                     }
